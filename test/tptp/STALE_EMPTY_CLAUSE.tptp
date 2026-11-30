@@ -1,0 +1,4 @@
+cnf(c1, axiom, s(f(f(f(f(a)))))).
+cnf(c2, axiom, ~s(X) | q(X)).
+cnf(c3, axiom, ~s(X) | r(X)).
+cnf(c4, axiom, ~q(f(f(f(f(a))))) | ~r(f(f(f(f(a)))))).
