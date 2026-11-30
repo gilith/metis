@@ -39,6 +39,8 @@ fun sortClause cl =
 
 fun incompatible lit =
     let
+      (* Freshen variables to avoid variable clashes in the unify check *)
+      val lit = Literal.subst (Subst.freshVars (Literal.freeVars lit)) lit
       val lits = clauseSym [lit]
     in
       fn lit' => not (List.exists (can (Literal.unify Subst.empty lit')) lits)
