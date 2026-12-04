@@ -54,7 +54,6 @@ bin/mosml/Makefile.src: Makefile Makefile.dev $(MOSML_DEP) $(MLPP)
 ###############################################################################
 
 MLTON_OPTS += -verbose 1
-MLTON_OPTS += -runtime 'ram-slop 0.8'
 #MLTON_OPTS += -const 'Exn.keepHistory true'
 #MLTON_OPTS += -keep ssa -keep ssa2
 #MLTON_OPTS += -show-basis basis.sml
