@@ -37,14 +37,25 @@ fun sortClause cl =
       sortMap Literal.typedSymbols (revCompare Int.compare) lits
     end;
 
-fun incompatible lit =
-    let
-      (* Freshen variables to avoid variable clashes in the unify check *)
-      val lit = Literal.subst (Subst.freshVars (Literal.freeVars lit)) lit
-      val lits = clauseSym [lit]
-    in
-      fn lit' => not (List.exists (can (Literal.unify Subst.empty lit')) lits)
-    end;
+local
+  fun incompatible lit =
+      let
+        val lits = clauseSym [lit]
+      in
+        fn lit' => not (List.exists (can (Literal.unify Subst.empty lit')) lits)
+      end;
+in
+  fun findSndLiteral _ [sndLit] = (sndLit, [])
+    | findSndLiteral fstLit nonFstLits =
+      let
+        (* Freshen variables to avoid variable clashes in the unify check *)
+        val fstLit' = Literal.subst (Subst.freshVars (Literal.freeVars fstLit)) fstLit
+      in
+        case findRest (incompatible fstLit') nonFstLits of
+          SOME sndLit_otherLits => sndLit_otherLits
+        | NONE => hdTl nonFstLits
+      end;
+end;
 
 (* ------------------------------------------------------------------------- *)
 (* Clause ids and lengths.                                                   *)
@@ -114,15 +125,12 @@ fun insert (Subsume {empty,unit,nonunit}) (cl',a) =
       in
         Subsume {empty = empty, unit = unit, nonunit = nonunit}
       end
-    | fstLit :: (nonFstLits as sndLit :: otherLits) =>
+    | fstLit :: nonFstLits =>
       let
         val {nextId,clauses,fstLits,sndLits} = nonunit
         val id_length = (nextId, LiteralSet.size cl')
         val fstLits = LiteralNet.insert fstLits (fstLit,id_length)
-        val (sndLit,otherLits) =
-            case findRest (incompatible fstLit) nonFstLits of
-              SOME sndLit_otherLits => sndLit_otherLits
-            | NONE => (sndLit,otherLits)
+        val (sndLit,otherLits) = findSndLiteral fstLit nonFstLits
         val sndLits = LiteralNet.insert sndLits (sndLit,id_length)
         val lits' = otherLits @ [fstLit,sndLit]
         val clauses = IntMap.insert clauses (nextId,(lits',cl',a))
